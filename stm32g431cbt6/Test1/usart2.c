@@ -1,4 +1,5 @@
 #include "usart2.h"
+#include "pilink.h"
 
 extern uint32_t SystemCoreClock;
 
@@ -44,10 +45,28 @@ void peripheral_usart2_init(void)
 
     USART2->BRR = (SystemCoreClock / BAUD_RATE); //configure the baud rate register
 
+    USART2->CR1 |= USART_CR1_RXNEIE; //interrupt on every received byte
+
+    NVIC_ClearPendingIRQ(USART2_IRQn); //clear nvic pending irqn to be safe
+    NVIC_SetPriority(USART2_IRQn, USART2_PRIORITY); //highest priority for STOP handling
+    NVIC_EnableIRQ(USART2_IRQn); //enable USART2 interrupt in NVIC
+
     //enable UART
     USART2->CR1 |= USART_CR1_TE; //enable transmitter
     USART2->CR1 |= USART_CR1_RE; //enable receiver
     USART2->CR1 |= USART_CR1_UE; //enable uart
+
+}
+
+//one interrupt per received byte from the raspberry pi, the byte is passed to the packet parser
+void USART2_IRQHandler(void)
+{
+
+    if (USART2->ISR & USART_ISR_RXNE)
+    {
+        uint8_t rx_data = USART2->RDR; //reading clears RXNE
+        pilink_receive_byte(rx_data);
+    }
 
 }
 

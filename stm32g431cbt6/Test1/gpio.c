@@ -15,13 +15,7 @@ void peripheral_gpio_init(void)
     GPIOA->PUPDR &= ~(0x03 << (LED_PIN*2)); //no pull up or pull down (external pull up)
     GPIOA->BSRR = (1 << (LED_PIN + 16)); //disable LED_PIN to begin
 
-    //configure TEST_PIN to Output 
-    GPIOA->MODER &= ~(0x03 << (TEST_PIN*2)); //clear bits
-    GPIOA->MODER |= (0x01 << (TEST_PIN*2)); //01 gives output mode
-    GPIOA->OTYPER &= ~(0x01 << (TEST_PIN*1)); //push-pull output
-    GPIOA->OSPEEDR |= (0x03 << (TEST_PIN*2)); //high speed
-    GPIOA->PUPDR &= ~(0x03 << (TEST_PIN*2)); //no pull up or pull down (external pull up)
-    GPIOA->BSRR = (1 << (TEST_PIN + 16)); //disable LED_PIN to begin
+    //PA4 (old TEST_PIN) is SPI1_NSS on this board, it is configured in spi1.c
 
     //configure INT1 to be input
     GPIOB->MODER &= ~(0x03 << (INT1_PIN*2)); //clear bits for input mode

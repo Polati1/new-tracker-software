@@ -6,7 +6,8 @@
 //STM32 Side RX/TX pins
 #define RX 4
 #define TX 3
-#define BAUD_RATE 115200
+#define BAUD_RATE 921600 //raspberry pi uart must use the same baud rate
+#define USART2_PRIORITY 0 //highest priority, STOP packets are handled inside the interrupt
 
 
 void peripheral_usart2_init(void);

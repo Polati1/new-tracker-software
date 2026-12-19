@@ -230,6 +230,11 @@ int main(void);
 void Reset_Handler(void)
 {
 
+    //enable the FPU (full access to CP10 and CP11 in SCB->CPACR) before any floating point code runs
+    *((volatile uint32_t *)0xE000ED88U) |= (0x0FU << 20);
+    __asm volatile ("dsb");
+    __asm volatile ("isb");
+
     //find size in bytes of data segment
     uint32_t data_size = (uint32_t)&_edata - (uint32_t)&_sdata;
     //load the address of the data segment in flash into a pointer to the first byte
